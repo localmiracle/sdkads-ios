@@ -1,0 +1,39 @@
+# SDK Ads for iOS
+
+Run your own banner, interstitial and rewarded campaigns in iOS apps. Set up placements in the [SDK Ads dashboard](https://sdkads.online/login), then adjust ad delivery and frequency without shipping an app update.
+
+**0.7.0** · iOS 15+ · Swift 5.9 · [Release notes](CHANGELOG.md) · [Инструкция на русском](https://sdkads.online/ios)
+
+## Swift Package Manager
+
+In Xcode, use **File → Add Package Dependencies**, enter `https://github.com/localmiracle/sdkads-ios.git`, select exact version `0.7.0` and add the `SDKAds` product. In a package manifest use
+
+```swift
+.package(url: "https://github.com/localmiracle/sdkads-ios.git", exact: "0.7.0")
+```
+
+## CocoaPods
+
+Alternatively, add the following line to your target and run `pod install`. The hosted podspec follows the current release. Check the version and commit your Podfile.lock.
+
+```ruby
+pod 'SDKAds', :podspec => 'https://sdkads.online/sdk/ios/SDKAds.podspec'
+```
+
+## Try the example
+
+1. Register the exact Bundle ID of your test app in SDK Ads. Upload the signed config to the app's HTTPS site, verify it in the dashboard and create placements and an active test campaign for each format.
+2. Open **Connect** (Подключить) and use the generated `SDKAds.initialize(config:)` call at launch. Set `testMode: true` in the test configuration. Keep live values out of version control.
+3. Add [AdsViewController.swift](Example/AdsViewController.swift) to your app target and present `AdsViewController()` in a debug build. It attaches a banner, handles fullscreen results and lets you open diagnostics.
+
+[Privacy manifest](Sources/SDKAds/PrivacyInfo.xcprivacy) · [Optional AdMob adapter](AdMob) · [Package manifest](Package.swift)
+
+## Check delivery
+
+On the first launch, allow time for the signed config to load. Check the app identifier, verification status, placement format and active campaigns if a slot is empty. A no-fill result should let the user continue. Grant a reward only after a successful rewarded completion. Test mode in SDK Ads does not enable test ads in other networks.
+
+The example uses SDK Ads alone. If you also use Appodeal, initialize it separately, handle a network result in your app and report a network impression only after it happens. Review each provider’s consent settings before requesting ads.
+
+[iOS guide](https://sdkads.online/en/ios) · [App Store privacy details](https://sdkads.online/en/app-privacy) · [Privacy](https://sdkads.online/en/privacy) · [Terms](https://sdkads.online/en/terms)
+
+For integration questions, open an issue with your SDK version, OS version and minimal reproduction. Omit tokens, app keys, device identifiers, configs, full URLs and personal data. See the [commercial notice](LICENSE.md).

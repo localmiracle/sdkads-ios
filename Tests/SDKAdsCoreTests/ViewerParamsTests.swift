@@ -50,4 +50,14 @@ final class ViewerParamsTests: XCTestCase {
         let context = ScreenContext(screen: "match", league: "BRA1", team: "Фламенго", live: true)
         XCTAssertEqual(pairs(context.queryParameters()), ["screen=match", "league=BRA1", "live=1"])
     }
+
+    func testOwnParametersOfTheAppGoTogether() {
+        let context = ScreenContext(parameters: ["level": " 12 ", "genre": "puzzle", "Mood": "calm", "name": "пазл", "league": "BRA1", "live": "false"])
+        XCTAssertEqual(pairs(context.queryParameters()), ["league=BRA1", "live=0", "ctx=genre:puzzle,level:12"])
+        XCTAssertEqual(pairs(ScreenContext(parameters: ["live": "yes", "a,b": "c", "a": "b,c"]).queryParameters()), [])
+        var many = Dictionary(uniqueKeysWithValues: (1...20).map { ("key\($0)", "a") })
+        many["league"] = "BRA1"
+        let ctx = ScreenContext(parameters: many).queryParameters().first { $0.name == "ctx" }?.value
+        XCTAssertEqual(ctx?.split(separator: ",").count, 9)
+    }
 }

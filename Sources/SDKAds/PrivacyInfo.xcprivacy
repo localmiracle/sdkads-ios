@@ -54,7 +54,7 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- Screen, league and team from setContext, for contextual ads. -->
+			<!-- What is on the screen, from setContext, for contextual ads. -->
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>

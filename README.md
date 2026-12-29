@@ -2,14 +2,14 @@
 
 Run your own banner, interstitial and rewarded campaigns in iOS apps. Set up placements in the [SDK Ads dashboard](https://sdkads.online/login), then adjust ad delivery and frequency without shipping an app update.
 
-**0.7.0** · iOS 15+ · Swift 5.9 · [Release notes](CHANGELOG.md) · [Инструкция на русском](https://sdkads.online/ios)
+**0.10.0** · iOS 15+ · Swift 5.9 · [Release notes](CHANGELOG.md) · [Инструкция на русском](https://sdkads.online/ios)
 
 ## Swift Package Manager
 
-In Xcode, use **File → Add Package Dependencies**, enter `https://github.com/localmiracle/sdkads-ios.git`, select exact version `0.7.0` and add the `SDKAds` product. In a package manifest use
+In Xcode, use **File → Add Package Dependencies**, enter `https://github.com/localmiracle/sdkads-ios.git`, select exact version `0.10.0` and add the `SDKAds` product. In a package manifest use
 
 ```swift
-.package(url: "https://github.com/localmiracle/sdkads-ios.git", exact: "0.7.0")
+.package(url: "https://github.com/localmiracle/sdkads-ios.git", exact: "0.10.0")
 ```
 
 ## CocoaPods
@@ -27,6 +27,10 @@ pod 'SDKAds', :podspec => 'https://sdkads.online/sdk/ios/SDKAds.podspec'
 3. Add [AdsViewController.swift](Example/AdsViewController.swift) to your app target and present `AdsViewController()` in a debug build. It attaches a banner, handles fullscreen results and lets you open diagnostics.
 
 [Privacy manifest](Sources/SDKAds/PrivacyInfo.xcprivacy) · [Optional AdMob adapter](AdMob) · [Package manifest](Package.swift)
+
+## Interactive rewards
+
+Register `SDKAds.setInteractiveListener` at each launch. In `onUserEarnedReward`, use `reward.id` to grant the reward once and persist the result. Call `SDKAds.confirmReward(reward.id)` after saving it. The SDK can retry delivery after a restart. For games, use this callback as the only source of rewards. The close result can indicate the same reward.
 
 ## Check delivery
 

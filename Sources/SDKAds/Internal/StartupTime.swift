@@ -1,5 +1,7 @@
 import Foundation
+#if SWIFT_PACKAGE
 import SDKAdsCore
+#endif
 
 /// What SDKAds.initialize and the start that follows it cost the main thread (ТЗ 10.2: not more
 /// than 50 ms of the app's start). Everything else of the start runs in the background. The parts

@@ -10,6 +10,10 @@ struct AdFill: Equatable {
     let requestId: String
     /// The `revenue` object of the answer, or 0 USD without one.
     let revenue: HouseRevenue
+    /// Width to height of a native ad's main image, for the height of the card.
+    let nativeImageRatio: Double
+    /// An interactive ad: its rules, signed by the server for this delivery.
+    var playable: PlayableSpec?
 }
 
 /// The server's answer for one slot. `fill` is set only for `.house`; `refreshSeconds` only for
@@ -77,7 +81,7 @@ enum DeliveryClient {
     ) async throws -> DeliveryResult {
         let call = try await get(
             runtime: runtime, path: "/api/v1/ad", placement: placement, geo: geo, userId: userId,
-            pilotGroup: pilotGroup, extra: offer.queryParameters().map { ($0.name, $0.value) } + extraQuery + (runsChain ? [("chain", "1")] : [])
+            pilotGroup: pilotGroup, extra: offer.queryParameters().map { ($0.name, $0.value) } + extraQuery + (runsChain ? [("chain", "1")] : []) + [("playable", "2")]
         )
         let response = call.response
         let serverFormat = TriggerSlot.adFormat(response.header(TriggerSlot.adFormatHeader))
@@ -199,7 +203,22 @@ enum DeliveryClient {
               url.scheme?.lowercased() == "https", url.host?.lowercased() == host, Http.hasDefaultPort(url) else {
             return nil
         }
-        return AdFill(showUrl: url, userId: bodyUserId, requestId: requestId, revenue: HouseRevenue.parse(json["revenue"]))
+        var playable: PlayableSpec?
+        if let envelope = json["interactive_spec"], !(envelope is NSNull) {
+            // A game whose rules are not signed by our server is not shown.
+            playable = (envelope as? [String: Any]).flatMap { try? JSONSerialization.data(withJSONObject: $0) }.flatMap {
+                PlayableSpecVerifier.verify(envelope: $0, publicKey: runtime.config.publicKey, deliveryId: json["delivery_id"] as? String ?? "")
+            }
+            guard playable != nil else {
+                Log.sdk.warning("interactive ad refused: its rules are not signed by the server")
+                return nil
+            }
+        }
+        let imageRatio = BannerSlot.parseImageRatio((json["native"] as? [String: Any])?["image_ratio"] as? Double)
+        return AdFill(
+            showUrl: url, userId: bodyUserId, requestId: requestId, revenue: HouseRevenue.parse(json["revenue"]), nativeImageRatio: imageRatio,
+            playable: playable
+        )
     }
 }
 

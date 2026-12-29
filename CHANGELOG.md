@@ -2,6 +2,12 @@
 
 [Installation guide](https://sdkads.online/en/ios)
 
+## 0.10.0
+
+- Show interactive ads in rewarded placements and listen for game events.
+- Use custom events and multiple conditions to decide when a player earns a reward.
+- Confirm delivery by reward ID and handle pending rewards after a restart.
+
 ## 0.7.0
 
 - Placement rules by country, app version and audience share in offline configuration.

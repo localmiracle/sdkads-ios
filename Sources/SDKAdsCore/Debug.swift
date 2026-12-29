@@ -342,11 +342,21 @@ public struct DebugReport: Equatable {
     public struct Row: Equatable {
         public let label: String
         public let value: String
+
+        public init(label: String, value: String) {
+            self.label = label
+            self.value = value
+        }
     }
 
     public struct Section: Equatable {
         public let title: String
         public let rows: [Row]
+
+        public init(title: String, rows: [Row]) {
+            self.title = title
+            self.rows = rows
+        }
     }
 
     public static let title = "SDK Ads — отладка"

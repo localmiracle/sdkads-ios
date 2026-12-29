@@ -159,7 +159,7 @@ public final class SDKAdsBannerView: UIView {
         switch shownFormat {
         case .banner: return CGFloat(BannerSlot.height)
         case .mrec: return CGFloat(BannerSlot.mrecHeight)
-        case .native: return CGFloat(BannerSlot.nativeHeight(width: Double(width)))
+        case .native: return CGFloat(BannerSlot.nativeHeight(width: Double(width), imageRatio: nativeImageRatio))
         }
     }
 
@@ -167,6 +167,12 @@ public final class SDKAdsBannerView: UIView {
     var isOpen: Bool { expanded || reserveHeight }
 
     private var laidOutWidth: CGFloat = 0
+    /// Of the native ad in the slot, or the last one: the height follows it.
+    private var nativeImageRatio = BannerSlot.nativeImageRatio {
+        didSet {
+            if nativeImageRatio != oldValue, expanded || reserveHeight { invalidateIntrinsicContentSize() }
+        }
+    }
 
     public override func layoutSubviews() {
         super.layoutSubviews()
@@ -388,6 +394,7 @@ public final class SDKAdsBannerView: UIView {
             return false
         }
         networkAd = network
+        nativeImageRatio = BannerSlot.nativeImageRatio
         network.shown()
         addSubview(view)
         expanded = true
@@ -399,6 +406,7 @@ public final class SDKAdsBannerView: UIView {
 
     private func show(_ fill: AdFill, placement: String, seq: Int, networkAllowed: Bool, slotFormat: SlotFormat) {
         destroyAd()
+        nativeImageRatio = fill.nativeImageRatio
         let showUrl = fill.showUrl
         guard let host = showUrl.host else {
             collapse()

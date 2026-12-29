@@ -1,0 +1,1828 @@
+{
+ "signed": {
+  "key": "KUsl0uxBcQj8d6tkEstVjvJUboNzZANHfcFdnUZOWYg",
+  "cfg": "eyJicmlkZ2UiOjEsImNsaWNrX2RvbWFpbnMiOlsic2hvcC5leGFtcGxlLmNvbSJdLCJjbGlja191cmwiOiJodHRwczovL2Fkcy5leGFtcGxlLmNvbS9hcGkvdjEvY2xpY2s_dG9rZW49dCIsImRlbGl2ZXJ5X2lkIjoiZGx2X3Rlc3QiLCJldmVudHMiOlsiZ2FtZV9zdGFydCIsImludGVyYWN0aW9uIiwicHJvZ3Jlc3MiLCJsZXZlbF9jb21wbGV0ZSIsImdhbWVfY29tcGxldGUiLCJnYW1lX292ZXIiLCJjdGFfY2xpY2siLCJjbG9zZV9yZXF1ZXN0Il0sImdhbWVfdXJsIjoiaHR0cHM6Ly9nYW1lcy5leGFtcGxlLmNvbS9jb2ZmZWUvIiwibGltaXRzIjp7ImludGVyYWN0aW9uX2dhcF9tcyI6MTAwLCJwZXJfc2Vjb25kIjoyMCwic2lnbmFscyI6NDAwfSwibWF4X2R1cmF0aW9uX21zIjo2MDAwMCwicmVuZGVyX3R5cGUiOiJob3N0ZWRfdXJsIiwicmV2aXNpb24iOjMsInJldmlzaW9uX2lkIjoicGxyX3Rlc3QiLCJyZXdhcmQiOnsiYW1vdW50Ijo1MCwicG9saWN5X2lkIjoicGxjX3Rlc3QiLCJ0eXBlIjoiY29pbnMifSwicnVsZXMiOlt7ImFjdGlvbnMiOlsiTUFSS19DT01QTEVURSIsIkdSQU5UX1JFV0FSRCIsIkNMT1NFX0FEIl0sIm9uIjoibGV2ZWxfY29tcGxldGUiLCJwcmlvcml0eSI6MTAwLCJ3aGVyZSI6eyJsZXZlbF9ndGUiOjF9fSx7ImFjdGlvbnMiOlsiT1BFTl9VUkwiXSwib24iOiJjdGFfY2xpY2siLCJwcmlvcml0eSI6NTAsIndoZXJlIjp7fX0seyJhY3Rpb25zIjpbIkNMT1NFX0FEIl0sIm9uIjoiY2xvc2VfcmVxdWVzdCIsInByaW9yaXR5IjoyMCwid2hlcmUiOnt9fSx7ImFjdGlvbnMiOlsiQ0xPU0VfQUQiXSwib24iOiJ0aW1lb3V0IiwicHJpb3JpdHkiOjEwLCJ3aGVyZSI6e319XSwidGV4dHMiOnsiY2hlY2tpbmciOiJDaGVja2luZyB5b3VyIHJld2FyZCIsImNsb3NlIjoiQ2xvc2UgYWQiLCJlYXJuZWQiOiJSZXdhcmQgZWFybmVkIiwiZ29hbCI6IkNvbXBsZXRlIGxldmVsIDEgdG8gZ2V0IDUwIGNvaW5zIiwibGFiZWwiOiJBZCIsImxlYXZlIjoiQ2xvc2UiLCJsZWF2ZV90ZXh0IjoiWW91IHdpbGwgbm90IGdldCB0aGUgcmV3YXJkLiIsImxlYXZlX3RpdGxlIjoiQ2xvc2UgdGhlIGdhbWU_Iiwic3RheSI6IktlZXAgcGxheWluZyJ9LCJ2IjoxfQ",
+  "sig": "8CcYnlOnVz-vGK6gLJ9wBDGo3DsYbqgZ6AW5OcimHGQxMVGtTRyb2Ook19EfDJgirERA5CeHQPEFNA9raawuDg",
+  "alg": "Ed25519"
+ },
+ "max_duration_ms": 60000,
+ "click_domains": [
+  "shop.example.com"
+ ],
+ "limits": {
+  "signals": 400,
+  "per_second": 20,
+  "interaction_gap_ms": 100
+ },
+ "custom_events": [
+  "custom:chest",
+  "custom:coins",
+  "custom:shop"
+ ],
+ "rules": {
+  "level": [
+   {
+    "on": "level_complete",
+    "where": {
+     "level_gte": 1
+    },
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD",
+     "CLOSE_AD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "cta_click",
+    "where": {},
+    "actions": [
+     "OPEN_URL"
+    ],
+    "priority": 50
+   },
+   {
+    "on": "close_request",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 20
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "level_two_stays": [
+   {
+    "on": "level_complete",
+    "where": {
+     "level_gte": 2
+    },
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "moves": [
+   {
+    "on": "interaction",
+    "where": {
+     "count_gte": 3
+    },
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD",
+     "CLOSE_AD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "time": [
+   {
+    "on": "visible_time",
+    "where": {
+     "seconds_gte": 15
+    },
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "whole_game": [
+   {
+    "on": "game_complete",
+    "where": {},
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD",
+     "CLOSE_AD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "level_and_time": [
+   {
+    "on": "goal",
+    "where": {},
+    "match": "all",
+    "conditions": [
+     {
+      "on": "level_complete",
+      "where": {
+       "level_gte": 2
+      }
+     },
+     {
+      "on": "visible_time",
+      "where": {
+       "seconds_gte": 15
+      }
+     }
+    ],
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD",
+     "CLOSE_AD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "chests_or_time": [
+   {
+    "on": "goal",
+    "where": {},
+    "match": "any",
+    "conditions": [
+     {
+      "on": "custom:chest",
+      "where": {
+       "count_gte": 2
+      }
+     },
+     {
+      "on": "visible_time",
+      "where": {
+       "seconds_gte": 20
+      }
+     }
+    ],
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "coins_and_moves": [
+   {
+    "on": "goal",
+    "where": {},
+    "match": "all",
+    "conditions": [
+     {
+      "on": "custom:coins",
+      "where": {
+       "count_gte": 1,
+       "value_gte": 100
+      }
+     },
+     {
+      "on": "interaction",
+      "where": {
+       "count_gte": 2
+      }
+     }
+    ],
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "custom:coins",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 50
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "level_and_shop": [
+   {
+    "on": "level_complete",
+    "where": {
+     "level_gte": 1
+    },
+    "actions": [
+     "MARK_COMPLETE",
+     "GRANT_REWARD"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "custom:shop",
+    "where": {},
+    "actions": [
+     "OPEN_URL"
+    ],
+    "priority": 50
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "a level before the time is up gives the reward and closes",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 300,
+     "do": "signal",
+     "id": "a",
+     "event": "game_start",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 500,
+     "do": "touch"
+    },
+    {
+     "at": 24000,
+     "do": "signal",
+     "id": "b",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "the same event twice is one",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "duplicate"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a second goal gives nothing more",
+   "rules": "level_two_stays",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 2
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 9000,
+     "do": "signal",
+     "id": "b",
+     "event": "level_complete",
+     "payload": {
+      "level": 3
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 9500,
+     "do": "signal",
+     "id": "c",
+     "event": "level_complete",
+     "payload": {
+      "level": 3
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "duplicate"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a lower level is noted only",
+   "rules": "level_two_stays",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 6000,
+     "do": "signal",
+     "id": "b",
+     "event": "level_complete",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    }
+   ]
+  },
+  {
+   "name": "time out closes without a reward",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 59900,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 60000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "timeout",
+       "actions": [
+        "CLOSE_AD"
+       ]
+      }
+     ]
+    },
+    {
+     "at": 60100,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 60100,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "invalid_state"
+     }
+    }
+   ]
+  },
+  {
+   "name": "time in the background does not count",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 20000,
+     "do": "background"
+    },
+    {
+     "at": 21000,
+     "do": "signal",
+     "id": "x",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "invalid_state"
+     }
+    },
+    {
+     "at": 90000,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 100000,
+     "do": "foreground"
+    },
+    {
+     "at": 139000,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 140000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "timeout",
+       "actions": [
+        "CLOSE_AD"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nothing counts before the show",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "touch"
+    },
+    {
+     "at": 100,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "invalid_state"
+     }
+    },
+    {
+     "at": 200,
+     "do": "show"
+    },
+    {
+     "at": 300,
+     "do": "signal",
+     "id": "a",
+     "event": "game_start",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "another frame is refused",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "invalid_origin"
+     },
+     "trusted": false
+    }
+   ]
+  },
+  {
+   "name": "a goal without a touch is refused",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "no_user_gesture"
+     }
+    }
+   ]
+  },
+  {
+   "name": "the link opens on a touch and only to the campaign's site",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "signal",
+     "id": "a",
+     "event": "cta_click",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "no_user_gesture"
+     }
+    },
+    {
+     "at": 1000,
+     "do": "touch"
+    },
+    {
+     "at": 1500,
+     "do": "signal",
+     "id": "b",
+     "event": "cta_click",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "OPEN_URL"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 1600,
+     "do": "signal",
+     "id": "c",
+     "event": "cta_click",
+     "payload": {
+      "url": "https://other.example.net/x"
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "denied_domain"
+     }
+    },
+    {
+     "at": 1700,
+     "do": "signal",
+     "id": "d",
+     "event": "cta_click",
+     "payload": {
+      "url": "https://shop.example.com/x"
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "OPEN_URL"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 1750,
+     "do": "signal",
+     "id": "e",
+     "event": "cta_click",
+     "payload": {
+      "url": "javascript:alert(1)"
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "denied_domain"
+     }
+    },
+    {
+     "at": 4000,
+     "do": "signal",
+     "id": "f",
+     "event": "cta_click",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "no_user_gesture"
+     }
+    }
+   ]
+  },
+  {
+   "name": "the link does nothing when the campaign has no rule for it",
+   "rules": "moves",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 1000,
+     "do": "touch"
+    },
+    {
+     "at": 1500,
+     "do": "signal",
+     "id": "a",
+     "event": "cta_click",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "the game may close itself",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 1000,
+     "do": "touch"
+    },
+    {
+     "at": 1500,
+     "do": "signal",
+     "id": "a",
+     "event": "close_request",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 1600,
+     "do": "signal",
+     "id": "b",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "invalid_state"
+     }
+    }
+   ]
+  },
+  {
+   "name": "moves are counted, a doubled one is not",
+   "rules": "moves",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 900,
+     "do": "touch"
+    },
+    {
+     "at": 1000,
+     "do": "signal",
+     "id": "a",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 1050,
+     "do": "signal",
+     "id": "b",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "too_fast"
+     }
+    },
+    {
+     "at": 1200,
+     "do": "signal",
+     "id": "c",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 1400,
+     "do": "signal",
+     "id": "d",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "time on screen gives the reward by itself",
+   "rules": "time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 5000,
+     "do": "background"
+    },
+    {
+     "at": 20000,
+     "do": "foreground"
+    },
+    {
+     "at": 29900,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 30000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "visible_time",
+       "actions": [
+        "MARK_COMPLETE",
+        "GRANT_REWARD"
+       ]
+      }
+     ]
+    },
+    {
+     "at": 31000,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 75000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "timeout",
+       "actions": [
+        "CLOSE_AD"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the end of the game",
+   "rules": "whole_game",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 500,
+     "do": "touch"
+    },
+    {
+     "at": 2000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 3000,
+     "do": "signal",
+     "id": "b",
+     "event": "game_over",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 9000,
+     "do": "signal",
+     "id": "c",
+     "event": "game_complete",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "unknown and broken messages",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 1,
+     "do": "touch"
+    },
+    {
+     "at": 100,
+     "do": "signal",
+     "id": "a",
+     "event": "reward_granted",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "unknown_event"
+     }
+    },
+    {
+     "at": 110,
+     "do": "signal",
+     "id": "b",
+     "event": "timeout",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "unknown_event"
+     }
+    },
+    {
+     "at": 120,
+     "do": "signal",
+     "id": "no spaces",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "bad_message"
+     }
+    },
+    {
+     "at": 130,
+     "do": "signal",
+     "id": "",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "bad_message"
+     }
+    }
+   ]
+  },
+  {
+   "name": "too many events in a second",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 1,
+     "do": "touch"
+    },
+    {
+     "at": 100,
+     "do": "signal",
+     "id": "p0",
+     "event": "progress",
+     "payload": {
+      "percent": 0
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 101,
+     "do": "signal",
+     "id": "p1",
+     "event": "progress",
+     "payload": {
+      "percent": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 102,
+     "do": "signal",
+     "id": "p2",
+     "event": "progress",
+     "payload": {
+      "percent": 2
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 103,
+     "do": "signal",
+     "id": "p3",
+     "event": "progress",
+     "payload": {
+      "percent": 3
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 104,
+     "do": "signal",
+     "id": "p4",
+     "event": "progress",
+     "payload": {
+      "percent": 4
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 105,
+     "do": "signal",
+     "id": "p5",
+     "event": "progress",
+     "payload": {
+      "percent": 5
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 106,
+     "do": "signal",
+     "id": "p6",
+     "event": "progress",
+     "payload": {
+      "percent": 6
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 107,
+     "do": "signal",
+     "id": "p7",
+     "event": "progress",
+     "payload": {
+      "percent": 7
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 108,
+     "do": "signal",
+     "id": "p8",
+     "event": "progress",
+     "payload": {
+      "percent": 8
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 109,
+     "do": "signal",
+     "id": "p9",
+     "event": "progress",
+     "payload": {
+      "percent": 9
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 110,
+     "do": "signal",
+     "id": "p10",
+     "event": "progress",
+     "payload": {
+      "percent": 10
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 111,
+     "do": "signal",
+     "id": "p11",
+     "event": "progress",
+     "payload": {
+      "percent": 11
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 112,
+     "do": "signal",
+     "id": "p12",
+     "event": "progress",
+     "payload": {
+      "percent": 12
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 113,
+     "do": "signal",
+     "id": "p13",
+     "event": "progress",
+     "payload": {
+      "percent": 13
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 114,
+     "do": "signal",
+     "id": "p14",
+     "event": "progress",
+     "payload": {
+      "percent": 14
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 115,
+     "do": "signal",
+     "id": "p15",
+     "event": "progress",
+     "payload": {
+      "percent": 15
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 116,
+     "do": "signal",
+     "id": "p16",
+     "event": "progress",
+     "payload": {
+      "percent": 16
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 117,
+     "do": "signal",
+     "id": "p17",
+     "event": "progress",
+     "payload": {
+      "percent": 17
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 118,
+     "do": "signal",
+     "id": "p18",
+     "event": "progress",
+     "payload": {
+      "percent": 18
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 119,
+     "do": "signal",
+     "id": "p19",
+     "event": "progress",
+     "payload": {
+      "percent": 19
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 130,
+     "do": "signal",
+     "id": "q",
+     "event": "progress",
+     "payload": {
+      "percent": 50
+     },
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "too_fast"
+     }
+    },
+    {
+     "at": 1200,
+     "do": "signal",
+     "id": "r",
+     "event": "progress",
+     "payload": {
+      "percent": 50
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "both conditions: the level first, then the time",
+   "rules": "level_and_time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 2
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 14999,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 15000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "visible_time",
+       "actions": [
+        "MARK_COMPLETE",
+        "GRANT_REWARD",
+        "CLOSE_AD"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "both conditions: the time first, then the level",
+   "rules": "level_and_time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 15000,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 16000,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 17000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 18000,
+     "do": "signal",
+     "id": "b",
+     "event": "level_complete",
+     "payload": {
+      "level": 2
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "the level comes when the time is over but was not yet noticed",
+   "rules": "level_and_time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 15100,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 3
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "any condition: the game's own event is enough, and the time adds nothing",
+   "rules": "chests_or_time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 3000,
+     "do": "signal",
+     "id": "a",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 4000,
+     "do": "signal",
+     "id": "b",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 5000,
+     "do": "signal",
+     "id": "c",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 20000,
+     "do": "tick",
+     "expect": []
+    },
+    {
+     "at": 60000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "timeout",
+       "actions": [
+        "CLOSE_AD"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "any condition: the time is enough",
+   "rules": "chests_or_time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 3000,
+     "do": "signal",
+     "id": "a",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 20000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "visible_time",
+       "actions": [
+        "MARK_COMPLETE",
+        "GRANT_REWARD"
+       ]
+      }
+     ]
+    },
+    {
+     "at": 21000,
+     "do": "signal",
+     "id": "b",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "the number of an event counts only from the threshold; its own rule follows each time",
+   "rules": "coins_and_moves",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 2000,
+     "do": "signal",
+     "id": "a",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 3000,
+     "do": "signal",
+     "id": "b",
+     "event": "interaction",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 4000,
+     "do": "signal",
+     "id": "c",
+     "event": "custom:coins",
+     "payload": {
+      "value": 100
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "GRANT_REWARD",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "too few coins: only the event's own rule",
+   "rules": "coins_and_moves",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 100,
+     "do": "touch"
+    },
+    {
+     "at": 4000,
+     "do": "signal",
+     "id": "c",
+     "event": "custom:coins",
+     "payload": {
+      "value": 99
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "the game's own event opens the link only after a touch",
+   "rules": "level_and_shop",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 500,
+     "do": "signal",
+     "id": "a",
+     "event": "custom:shop",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "no_user_gesture"
+     }
+    },
+    {
+     "at": 1000,
+     "do": "touch"
+    },
+    {
+     "at": 1500,
+     "do": "signal",
+     "id": "b",
+     "event": "custom:shop",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "OPEN_URL"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 4000,
+     "do": "signal",
+     "id": "c",
+     "event": "custom:shop",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "no_user_gesture"
+     }
+    }
+   ]
+  },
+  {
+   "name": "an event that brings the reward needs a touch, an event nobody named is refused",
+   "rules": "chests_or_time",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 500,
+     "do": "signal",
+     "id": "a",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "no_user_gesture"
+     }
+    },
+    {
+     "at": 600,
+     "do": "signal",
+     "id": "b",
+     "event": "custom:other",
+     "payload": {},
+     "expect": {
+      "accepted": false,
+      "actions": [],
+      "reason": "unknown_event"
+     }
+    }
+   ]
+  }
+ ]
+}

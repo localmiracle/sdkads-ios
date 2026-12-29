@@ -78,18 +78,36 @@ public struct ConsentInput: Equatable {
     }
 }
 
-/// Where the user is in the app, for contextual targeting (ТЗ 10.1 setContext).
+/// What is on the screen, for contextual targeting (ТЗ 10.1 setContext). The four fields go under
+/// their own names, as in SDK versions before `values`; the app's other parameters go together in "ctx".
 public struct ScreenContext: Equatable {
     public var screen: String?
     public var league: String?
     public var team: String?
     public var live: Bool?
+    public var values: [String: String]
 
-    public init(screen: String? = nil, league: String? = nil, team: String? = nil, live: Bool? = nil) {
+    /// Parameters in one request; the server reads no more.
+    public static let maxValues = 10
+
+    public init(screen: String? = nil, league: String? = nil, team: String? = nil, live: Bool? = nil, values: [String: String] = [:]) {
         self.screen = screen
         self.league = league
         self.team = team
         self.live = live
+        self.values = values
+    }
+
+    /// The app's parameters by key: "league": "BRA1", "genre": "puzzle", "live": "true".
+    public init(parameters: [String: String]) {
+        let own: Set<String> = ["screen", "league", "team", "live"]
+        self.init(
+            screen: parameters["screen"],
+            league: parameters["league"],
+            team: parameters["team"],
+            live: parameters["live"].flatMap { Bool($0.trimmingCharacters(in: .whitespacesAndNewlines)) },
+            values: parameters.filter { !own.contains($0.key) }
+        )
     }
 
     public func queryParameters() -> [(name: String, value: String)] {
@@ -98,12 +116,20 @@ public struct ScreenContext: Equatable {
         if let value = ViewerParams.contextValue(league) { result.append(("league", value)) }
         if let value = ViewerParams.contextValue(team) { result.append(("team", value)) }
         if let live { result.append(("live", flag(live))) }
+        let pairs = values.compactMap { key, raw in
+            ViewerParams.isContextKey(key) ? ViewerParams.contextValue(raw).map { (key, $0) } : nil
+        }
+        if !pairs.isEmpty {
+            let sent = pairs.sorted { $0.0 < $1.0 }.prefix(Self.maxValues - result.count)
+            result.append(("ctx", sent.map { "\($0.0):\($0.1)" }.joined(separator: ",")))
+        }
         return result
     }
 }
 
 public enum ViewerParams {
     private static let contextPattern = Pattern("[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}")
+    private static let contextKeyPattern = Pattern("[a-z][a-z0-9_]{0,31}")
     private static let osVersionPattern = Pattern("[0-9]{1,3}(\\.[0-9]{1,3}){0,3}")
     private static let languagePattern = Pattern("[a-z]{2,3}")
     private static let regionPattern = Pattern("[A-Z]{2}")
@@ -117,6 +143,9 @@ public enum ViewerParams {
         guard let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines), contextPattern.matches(value) else { return nil }
         return value
     }
+
+    /// A parameter's name such as "genre": lowercase letters, digits and _.
+    public static func isContextKey(_ raw: String) -> Bool { contextKeyPattern.matches(raw) }
 
     public static func osVersion(_ raw: String?) -> String? {
         guard let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines), osVersionPattern.matches(value) else { return nil }

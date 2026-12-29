@@ -6,8 +6,8 @@ import SDKAdsCore
 
 /// SDK Ads for iOS: banners, interstitials and rewarded ads from SDK Ads campaigns, next to Appodeal.
 public enum SDKAds {
-    /// Same features and server protocol as the Android SDK 0.7.0.
-    public static let version = "0.7.0"
+    /// Same features and server protocol as the Android SDK 0.10.0.
+    public static let version = "0.10.0"
 
     private static let lock = NSLock()
     private static var runtime: SdkRuntime?
@@ -68,6 +68,7 @@ public enum SDKAds {
                 FullscreenGate.start()
                 EventLog.shared.start()
                 created.appConfig.start()
+                PlayableShows.shared.attach(created)
                 SdkStatusReporter.atLaunch(runtime: created)
             }
         }
@@ -130,6 +131,14 @@ public enum SDKAds {
         ViewerState.setScreen(ScreenContext(screen: screen, league: league, team: team, live: live))
     }
 
+    /// What is on the screen now, in the app's own parameters: "genre": "puzzle", "section": "news",
+    /// "league": "BRA1". A campaign may be shown only for some of their values. The keys are lowercase
+    /// letters, digits and _, up to 32; the values as in the other setContext; up to 10 parameters,
+    /// anything else is not sent. Every call replaces the whole context, an empty dictionary clears it.
+    public static func setContext(_ values: [String: String]) {
+        ViewerState.setScreen(ScreenContext(parameters: values))
+    }
+
     /// Shows the App Tracking Transparency prompt (ТЗ 10.4) once, if the user has not answered
     /// yet, and calls `completion` on the main thread with whether tracking is allowed. The SDK
     /// reads the IDFA only after "Allow". Call it when the app is active, after your own consent
@@ -146,6 +155,20 @@ public enum SDKAds {
         ATTrackingManager.requestTrackingAuthorization { status in
             Task { @MainActor in completion?(status == .authorized) }
         }
+    }
+
+    /// What happens to interactive ads, games shown by `showRewarded`. Set it at every start of the app:
+    /// a reward whose confirmation came after the ad was closed is given here. One listener, which the
+    /// SDK keeps; nil removes it. Without one the app learns of the reward from `.finished` only.
+    @MainActor
+    public static func setInteractiveListener(_ listener: SDKAdsInteractiveListener?) {
+        PlayableShows.shared.listen(listener)
+    }
+
+    /// The player has the reward with this `SDKAdsReward.id`. Needed with `setInteractiveListener`: a
+    /// reward that is not confirmed comes again at the next start.
+    public static func confirmReward(_ rewardId: String) {
+        PlayableShows.shared.confirm(rewardId)
     }
 
     /// Pilot group of this user, for example from Firebase Remote Config: 1-32 lowercase
@@ -397,7 +420,7 @@ public enum SDKAds {
                     done(.noFill)
                     return
                 }
-                let screen = FullscreenAdViewController(showUrl: fill.showUrl, requestId: fill.requestId, revenue: fill.revenue, placement: key, format: shown.slot, networkAllowed: !result.networksAsked) { outcome in
+                let screen = FullscreenAdViewController(showUrl: fill.showUrl, requestId: fill.requestId, revenue: fill.revenue, placement: key, format: shown.slot, networkAllowed: !result.networksAsked, playable: fill.playable) { outcome in
                     done(SDKAdsTriggerResult(outcome, format: shown))
                 }
                 screen.host = host
@@ -559,6 +582,7 @@ public enum SDKAds {
                 placement: key,
                 format: format,
                 networkAllowed: !afterNetworkNoFill && !result.networksAsked,
+                playable: fill.playable,
                 completion: completion
             )
             screen.host = host

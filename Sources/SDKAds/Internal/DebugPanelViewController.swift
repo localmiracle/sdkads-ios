@@ -138,6 +138,8 @@ final class DebugPanelViewController: UITableViewController {
             ]
             for case let (key?, format) in configured { DebugState.placements.known(key, format: format.serverName) }
         }
-        return DebugReport.build(config: config, placements: DebugState.placements.snapshot(), events: DebugState.events.snapshot())
+        let report = DebugReport.build(config: config, placements: DebugState.placements.snapshot(), events: DebugState.events.snapshot())
+        let game = PlayableShows.shared.lastLog
+        return game.isEmpty ? report : DebugReport(sections: report.sections + [DebugReport.Section(title: "Последняя игра", rows: game)])
     }
 }

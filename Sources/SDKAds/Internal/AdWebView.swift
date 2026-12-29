@@ -286,7 +286,7 @@ func isSafeClickUrl(_ url: URL) -> Bool {
 }
 
 /// Notes every touch on the ad without taking it from the web view.
-private final class TouchRecorder: UIGestureRecognizer, UIGestureRecognizerDelegate {
+final class TouchRecorder: UIGestureRecognizer, UIGestureRecognizerDelegate {
     private let onTouch: () -> Void
 
     init(onTouch: @escaping () -> Void) {

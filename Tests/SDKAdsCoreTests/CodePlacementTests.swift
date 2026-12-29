@@ -56,4 +56,12 @@ final class CodePlacementTests: XCTestCase {
         // 375 pt wide: image (375 - 24) / 1.91 = 183.7 pt, plus 136 pt of rows.
         XCTAssertEqual(BannerSlot.nativeHeight(width: 375), 319)
     }
+
+    func testNativeHeightFollowsTheImageRatio() {
+        // 360 pt wide: image (360 - 24) / (8 / 3) = 126 pt, plus 136 pt of rows.
+        XCTAssertEqual(BannerSlot.nativeHeight(width: 360, imageRatio: BannerSlot.parseImageRatio(8.0 / 3)), 262)
+        for value in [nil, 0, -2, 50, Double.nan] {
+            XCTAssertEqual(BannerSlot.parseImageRatio(value), 1.91)
+        }
+    }
 }

@@ -2,22 +2,22 @@
 
 Run your own banner, interstitial and rewarded campaigns in iOS apps. Set up placements in the [SDK Ads dashboard](https://sdkads.online/login), then adjust ad delivery and frequency without shipping an app update.
 
-**0.10.0** · iOS 15+ · Swift 5.9 · [Release notes](CHANGELOG.md) · [Инструкция на русском](https://sdkads.online/ios)
+**0.10.1** · iOS 15+ · Swift 5.9 · [Release notes](CHANGELOG.md) · [Инструкция на русском](https://sdkads.online/ios)
 
 ## Swift Package Manager
 
-In Xcode, use **File → Add Package Dependencies**, enter `https://github.com/localmiracle/sdkads-ios.git`, select exact version `0.10.0` and add the `SDKAds` product. In a package manifest use
+In Xcode, use **File → Add Package Dependencies**, enter `https://github.com/localmiracle/sdkads-ios.git`, select exact version `0.10.1` and add the `SDKAds` product. In a package manifest use
 
 ```swift
-.package(url: "https://github.com/localmiracle/sdkads-ios.git", exact: "0.10.0")
+.package(url: "https://github.com/localmiracle/sdkads-ios.git", exact: "0.10.1")
 ```
 
 ## CocoaPods
 
-Alternatively, add the following line to your target and run `pod install`. The hosted podspec follows the current release. Check the version and commit your Podfile.lock.
+Alternatively, add the following line to your target and run `pod install`. The versioned podspec pins this release. Commit your Podfile.lock.
 
 ```ruby
-pod 'SDKAds', :podspec => 'https://sdkads.online/sdk/ios/SDKAds.podspec'
+pod 'SDKAds', :podspec => 'https://sdkads.online/sdk/ios/0.10.1/SDKAds.podspec'
 ```
 
 ## Try the example
@@ -31,6 +31,10 @@ pod 'SDKAds', :podspec => 'https://sdkads.online/sdk/ios/SDKAds.podspec'
 ## Interactive rewards
 
 Register `SDKAds.setInteractiveListener` at each launch. In `onUserEarnedReward`, use `reward.id` to grant the reward once and persist the result. Call `SDKAds.confirmReward(reward.id)` after saving it. The SDK can retry delivery after a restart. For games, use this callback as the only source of rewards. The close result can indicate the same reward.
+
+## Full-screen games
+
+Version 0.10.1 waits for the creative to finish loading and reports the visible area and available audio level to games built for MRAID. The host app controls orientation. The SDK can play an MP4 from the same game ZIP after a tap. External video URLs and redirects are blocked. Check the [interactive ad guide](https://sdkads.online/en/docs#games) and test each creative on your target devices.
 
 ## Check delivery
 

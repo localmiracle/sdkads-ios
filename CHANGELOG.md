@@ -2,6 +2,12 @@
 
 [Installation guide](https://sdkads.online/en/ios)
 
+## 0.10.1
+
+- Wait for a full-screen interactive ad to load before showing the creative.
+- Report visibility, clipping, orientation and available audio levels to games built for MRAID.
+- Handle unloading and play MP4 assets from the game ZIP in the native player after a user tap.
+
 ## 0.10.0
 
 - Show interactive ads in rewarded placements and listen for game events.

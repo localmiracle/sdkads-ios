@@ -6,8 +6,8 @@ import SDKAdsCore
 
 /// SDK Ads for iOS: banners, interstitials and rewarded ads from SDK Ads campaigns, next to Appodeal.
 public enum SDKAds {
-    /// Same features and server protocol as the Android SDK 0.10.0.
-    public static let version = "0.10.0"
+    /// Version reported by this build in SDK requests and the playable ad container.
+    public static let version = "0.10.1"
 
     private static let lock = NSLock()
     private static var runtime: SdkRuntime?

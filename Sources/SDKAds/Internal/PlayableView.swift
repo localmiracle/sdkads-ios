@@ -38,6 +38,11 @@ final class PlayableView: UIView {
     private var clock: Timer?
     private var question: UIAlertController?
     private var observers: [NSObjectProtocol] = []
+    private var lastMRAID: MRAIDSnapshot?
+    private var audio: MRAIDAudio?
+    private var video: MRAIDVideo?
+    private var videoAccess: MRAIDVideoPolicy?
+    private var appActive = UIApplication.shared.applicationState == .active
     private var adId: String?
     private var started = false
     private var shown = false
@@ -52,14 +57,15 @@ final class PlayableView: UIView {
         self.spec = spec
         self.show = show
         self.allowedHost = allowedHost.lowercased()
+        videoAccess = MRAIDVideoPolicy(gameURL: spec.gameUrl, allowedHost: allowedHost)
         self.events = events
         engine = PlayableEngine(spec: spec) { signal in
             MainActor.assumeIsolated { PlayableShows.shared.add(show, signal) }
         }
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
-        // A game is silent until the player touches it.
-        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        // Inline video can start automatically (§8.4). Audio still requires a player gesture.
+        configuration.mediaTypesRequiringUserActionForPlayback = .audio
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         webView = WKWebView(frame: .zero, configuration: configuration)
@@ -71,13 +77,24 @@ final class PlayableView: UIView {
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.isOpaque = false
+        // Load in the final WebView, but never render a partially loaded interstitial (§3.1.5).
+        webView.alpha = 0
         webView.backgroundColor = Self.background
-        webView.addGestureRecognizer(TouchRecorder { [weak self] in self?.engine.touch(Self.now()) })
+        webView.addGestureRecognizer(TouchRecorder { [weak self] in
+            guard let self, self.video == nil else { return }
+            let now = Self.now()
+            self.engine.touch(now)
+            if self.lastMRAID?.visible == true { self.videoAccess?.touch(now) }
+        })
         layOut()
         let center = NotificationCenter.default
         for name in [UIApplication.willResignActiveNotification, UIApplication.didBecomeActiveNotification] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.visibilityChanged(active: name == UIApplication.didBecomeActiveNotification) }
+                MainActor.assumeIsolated {
+                    self?.appActive = name == UIApplication.didBecomeActiveNotification
+                    if name == UIApplication.willResignActiveNotification { self?.stopVideo() }
+                    self?.visibilityChanged()
+                }
             })
         }
     }
@@ -121,6 +138,7 @@ final class PlayableView: UIView {
     /// The close button. Before the reward is earned asks first; the time stands still meanwhile.
     @objc private func close() {
         guard !over, question == nil else { return }
+        if video != nil { stopVideo(); return }
         if !shown || engine.goalReached || engine.ended {
             if !engine.ended { finish(engine.goalReached ? "completed" : "user_skip") }
             return
@@ -156,6 +174,14 @@ final class PlayableView: UIView {
               let body = message.body as? [String: Any], body["type"] as? String == "sdkads_playable" else { return }
         switch body["event"] as? String {
         case "ready": begin()
+        case "mraidAudio":
+            guard started, let enabled = body["enabled"] as? Bool, enabled != (audio != nil) else { return }
+            audio = enabled ? MRAIDAudio { [weak self] in self?.visibilityChanged() } : nil
+            visibilityChanged()
+        case "mraidUnload":
+            guard started else { return }
+            if shown { finish("error") } else { fail("unloaded") }
+        case "mraidVideo": playVideo(body)
         case "failed":
             if !shown { fail(Self.code(body["code"] as? String)) }
         case "impression": impression(body["payload"] as? [String: Any] ?? [:])
@@ -184,15 +210,62 @@ final class PlayableView: UIView {
         webView.evaluateJavaScript("window.__sdkadsControl(\(String(decoding: data, as: UTF8.self)))", completionHandler: nil)
     }
 
+    // MARK: MRAID native video
+
+    private func playVideo(_ body: [String: Any]) {
+        guard let id = body["id"] as? String, id.hasPrefix("video_"), (7...16).contains(id.utf8.count),
+              id.utf8.dropFirst(6).allSatisfy({ (48...57).contains($0) }) else { return }
+        guard shown, !engine.ended, video == nil, host != nil, snapshot().visible,
+              let raw = body["url"] as? String,
+              let url = videoAccess?.take(raw, now: Self.now()) else {
+            say(["videoResult": id, "accepted": false])
+            return
+        }
+        video = MRAIDVideo(id: id, url: url, allowedHost: allowedHost)
+        // Hide the game from the impression tracker while the player is loading or on top.
+        webView.alpha = 0
+        webView.setAllMediaPlaybackSuspended(true, completionHandler: nil)
+        spinner.startAnimating()
+        visibilityChanged()
+    }
+
+    private func updateVideo() {
+        guard let video else { return }
+        guard !video.finished, appActive, let host else { stopVideo(); return }
+        if video.presented { return }
+        guard onScreen, window != nil, host.presentedViewController == nil,
+              window?.windowScene?.activationState == .foregroundActive else { stopVideo(); return }
+        if video.presentIfReady(in: host, above: webView) {
+            spinner.stopAnimating()
+            say(["videoResult": video.requestID, "accepted": true])
+        }
+    }
+
+    private func stopVideo() {
+        guard let video else { return }
+        let startedPlayback = video.presented
+        self.video = nil
+        video.stop()
+        guard !over else { return }
+        if !startedPlayback { say(["videoResult": video.requestID, "accepted": false]) }
+        spinner.stopAnimating()
+        webView.alpha = 1
+        webView.setAllMediaPlaybackSuspended(false, completionHandler: nil)
+        visibilityChanged()
+    }
+
     // MARK: The show
 
     private func begin() {
         guard !shown, !over else { return }
         shown = true
         spinner.stopAnimating()
+        webView.alpha = 1
         PlayableShows.shared.tell { $0.onAdLoaded(placement: show.placement) }
         SdkEventsReporter.ad(.adLoaded, context: events, adId: nil)
         engine.show(Self.now())
+        // A preloaded game can still be off screen when ready. Pause its clock in that case.
+        lastMRAID = nil
         visibilityChanged()
         say(["show": true])
         PlayableShows.shared.tell { $0.onAdShown(placement: show.placement) }
@@ -212,6 +285,9 @@ final class PlayableView: UIView {
 
     private func count() {
         guard !over else { return }
+        updateVideo()
+        // The existing 100 ms clock also catches scrolling, clipping and modal transitions.
+        visibilityChanged()
         let now = Self.now()
         for (event, decision) in engine.tick(now) {
             follow(decision.actions, closeReason: event == PlayableEngine.timeout ? "timeout" : "completed")
@@ -283,7 +359,7 @@ final class PlayableView: UIView {
         PlayableShows.shared.finish(show)
         PlayableShows.shared.tell { $0.onAdFailed(placement: show.placement, reason: code) }
         // Not from inside a WebKit callback: the handler tears this view down.
-        DispatchQueue.main.async { self.onFailed() }
+        closeMRAID { self.onFailed() }
     }
 
     fileprivate func finish(_ reason: String) {
@@ -296,12 +372,75 @@ final class PlayableView: UIView {
         if shown { SdkEventsReporter.ad(.close, context: events, adId: adId) }
         PlayableShows.shared.tell { $0.onAdClosed(placement: show.placement, reason: reason) }
         let rewarded = rewarded
-        DispatchQueue.main.async { self.onFinished(rewarded) }
+        closeMRAID { self.onFinished(rewarded) }
     }
 
-    private func visibilityChanged(active: Bool = UIApplication.shared.applicationState == .active) {
-        guard shown, !over else { return }
-        if onScreen, active, question == nil { engine.foreground(Self.now()) } else { engine.background(Self.now()) }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        visibilityChanged()
+    }
+
+    private func visibilityChanged() {
+        guard started, !over else { return }
+        let current = snapshot()
+        if !current.visible { videoAccess?.touch(nil) }
+        guard current != lastMRAID else { return }
+        lastMRAID = current
+        say(["mraid": current.message(sdkVersion: SDKAds.version, playVideo: videoAccess != nil)])
+        if shown {
+            if current.visible { engine.foreground(Self.now()) } else { engine.background(Self.now()) }
+        }
+    }
+
+    private func closeMRAID(then completion: @escaping () -> Void) {
+        stopVideo()
+        audio = nil
+        guard let lastMRAID else {
+            DispatchQueue.main.async { completion() }
+            return
+        }
+        // Give the iframe a turn to process the final postMessage before tearing down WebKit.
+        // A suspended or unresponsive renderer must never trap the player in the ad.
+        var pending: (() -> Void)? = completion
+        func finishOnce() {
+            let run = pending
+            pending = nil
+            run?()
+        }
+        webView.callAsyncJavaScript(
+            "window.__sdkadsControl({mraid: snapshot}); await new Promise(resolve => setTimeout(resolve, 0));",
+            arguments: ["snapshot": lastMRAID.message(sdkVersion: SDKAds.version, closed: true, playVideo: videoAccess != nil)],
+            in: nil, in: .page
+        ) { _ in finishOnce() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { finishOnce() }
+    }
+
+    private func snapshot() -> MRAIDSnapshot {
+        let scene = window?.windowScene
+        let bounds = window?.bounds ?? .zero
+        let screen = scene?.screen.bounds.size ?? bounds.size
+        let orientation: UIInterfaceOrientation
+        if #available(iOS 16, *) {
+            orientation = scene?.effectiveGeometry.interfaceOrientation ?? .unknown
+        } else {
+            orientation = scene?.interfaceOrientation ?? .unknown
+        }
+        var visible = shown && onScreen && appActive && question == nil && video == nil && host?.presentedViewController == nil
+            && window != nil && (scene == nil || scene?.activationState == .foregroundActive)
+        var clips: [CGRect] = []
+        var ancestor: UIView? = webView
+        while let view = ancestor {
+            if view.isHidden || view.alpha <= 0.01 { visible = false }
+            if view !== webView && (view.clipsToBounds || view is UIScrollView) {
+                clips.append(view.convert(view.bounds, to: window))
+            }
+            ancestor = view.superview
+        }
+        return MRAIDSnapshot(
+            frame: webView.convert(webView.bounds, to: window), window: bounds, screen: screen,
+            landscape: orientation == .unknown ? bounds.width > bounds.height : orientation.isLandscape,
+            clips: clips, visible: visible, outputVolume: audio?.sample(webView, active: visible)
+        )
     }
 
     // MARK: The bar
@@ -338,8 +477,8 @@ final class PlayableView: UIView {
             addSubview(view)
         }
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: 48),
-            button.heightAnchor.constraint(equalToConstant: 48),
+            button.widthAnchor.constraint(equalToConstant: 50),
+            button.heightAnchor.constraint(equalToConstant: 50),
             bar.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             bar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
@@ -402,6 +541,7 @@ extension PlayableView: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard !started, !over, let url = webView.url, isOurs(url) else { return }
         started = true
+        visibilityChanged()
         webView.evaluateJavaScript("window.__sdkadsStart()", completionHandler: nil)
     }
 

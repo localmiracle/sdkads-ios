@@ -6,6 +6,7 @@ import SDKAdsCore
 
 /// An interactive ad on screen (ТЗ playable 7): the game in the web view and over it the SDK's own bar
 /// with the promise, the time left and the close button, which the game can neither cover nor hide.
+/// Without a reward there is no promise, and the time is that until the close button.
 ///
 /// The game is somebody else's code in a frame of our page. Only messages from the page itself are
 /// taken; the page says which of the game's events came from the game's own frame.
@@ -33,6 +34,7 @@ final class PlayableView: UIView {
     private let webView: WKWebView
     private let goal = UILabel()
     private let time = UILabel()
+    private let cross = UIButton(type: .system)
     private let spinner = UIActivityIndicatorView(style: .large)
     private var viewability: ViewabilityTracker?
     private var clock: Timer?
@@ -49,6 +51,7 @@ final class PlayableView: UIView {
     private var over = false
     private var moved = false
     private var onScreen = false
+    private var told = false
     private var impressed = false
     private(set) var rewarded = false
     private var asking = false
@@ -139,7 +142,8 @@ final class PlayableView: UIView {
     @objc private func close() {
         guard !over, question == nil else { return }
         if video != nil { stopVideo(); return }
-        if !shown || engine.goalReached || engine.ended {
+        if shown, engine.secondsToClose(Self.now()) > 0 { return }
+        if !shown || spec.reward == nil || engine.goalReached || engine.ended {
             if !engine.ended { finish(engine.goalReached ? "completed" : "user_skip") }
             return
         }
@@ -267,7 +271,6 @@ final class PlayableView: UIView {
         // A preloaded game can still be off screen when ready. Pause its clock in that case.
         lastMRAID = nil
         visibilityChanged()
-        say(["show": true])
         PlayableShows.shared.tell { $0.onAdShown(placement: show.placement) }
         let clock = Timer(timeInterval: Self.tick, repeats: true) { [weak self] timer in
             MainActor.assumeIsolated {
@@ -292,7 +295,18 @@ final class PlayableView: UIView {
         for (event, decision) in engine.tick(now) {
             follow(decision.actions, closeReason: event == PlayableEngine.timeout ? "timeout" : "completed")
         }
-        time.text = Self.clockText(engine.secondsLeft(now))
+        showTime(now)
+    }
+
+    private func showTime(_ now: Int64) {
+        guard spec.reward == nil else {
+            time.text = Self.clockText(engine.secondsLeft(now))
+            return
+        }
+        let wait = engine.secondsToClose(now)
+        time.text = String(wait)
+        time.isHidden = wait == 0
+        cross.isHidden = wait > 0
     }
 
     /// Our page has counted the impression.
@@ -389,6 +403,11 @@ final class PlayableView: UIView {
         say(["mraid": current.message(sdkVersion: SDKAds.version, playVideo: videoAccess != nil)])
         if shown {
             if current.visible { engine.foreground(Self.now()) } else { engine.background(Self.now()) }
+            // A game that has loaded before the screen came up starts together with its clock.
+            if current.visible, !told {
+                told = true
+                say(["show": true])
+            }
         }
     }
 
@@ -455,21 +474,28 @@ final class PlayableView: UIView {
         goal.textColor = .white
         goal.font = .systemFont(ofSize: 14)
         goal.numberOfLines = 2
-        time.text = Self.clockText(Int(spec.maxDurationMs / 1_000))
+        goal.isHidden = spec.reward == nil
         time.textColor = .white
         time.font = .monospacedDigitSystemFont(ofSize: 14, weight: .regular)
+        if spec.reward == nil {
+            // The seconds stand where the close button will appear.
+            time.textAlignment = .center
+            time.isHidden = true
+            time.widthAnchor.constraint(equalToConstant: 50).isActive = true
+        }
         time.setContentHuggingPriority(.required, for: .horizontal)
         time.setContentCompressionResistancePriority(.required, for: .horizontal)
-        let button = UIButton(type: .system)
-        button.setImage(UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)), for: .normal)
-        button.tintColor = .white
-        button.accessibilityLabel = text("close")
-        button.addTarget(self, action: #selector(close), for: .touchUpInside)
+        cross.setImage(UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)), for: .normal)
+        cross.tintColor = .white
+        cross.accessibilityLabel = text("close")
+        cross.addTarget(self, action: #selector(close), for: .touchUpInside)
         let words = UIStackView(arrangedSubviews: [label, goal])
         words.axis = .vertical
-        let bar = UIStackView(arrangedSubviews: [words, time, button])
+        let bar = UIStackView(arrangedSubviews: [words, time, cross])
         bar.alignment = .center
         bar.spacing = 12
+        // While the game loads the ad can be closed.
+        if spec.reward != nil { showTime(Self.now()) }
         spinner.color = .white
         spinner.startAnimating()
         for view in [webView, bar, spinner] as [UIView] {
@@ -477,8 +503,9 @@ final class PlayableView: UIView {
             addSubview(view)
         }
         NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: 50),
-            button.heightAnchor.constraint(equalToConstant: 50),
+            cross.widthAnchor.constraint(equalToConstant: 50),
+            cross.heightAnchor.constraint(equalToConstant: 50),
+            bar.heightAnchor.constraint(greaterThanOrEqualToConstant: 50),
             bar.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             bar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),

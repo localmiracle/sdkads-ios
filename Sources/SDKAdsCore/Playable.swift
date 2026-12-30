@@ -7,7 +7,7 @@ public struct PlayableReward: Equatable {
     public let amount: Int
 }
 
-/// One condition of a reward: an event of the game and how far or how often it must have come.
+/// One condition of the goal: an event of the game and how far or how often it must have come.
 public struct PlayableCondition: Equatable {
     public let on: String
     public let level: Int64?
@@ -16,13 +16,14 @@ public struct PlayableCondition: Equatable {
     public let value: Int64?
 }
 
-/// An event and what follows it. The rule of the reward has `conditions`: all of them must be met, or any one.
+/// An event and what follows it. The rule of the goal has `conditions`: all of them must be met, or any one.
 public struct PlayableRule: Equatable {
     public let on: String
     public let conditions: [PlayableCondition]
     public let all: Bool
     public let actions: [String]
 
+    var isGoal: Bool { actions.contains("MARK_COMPLETE") }
     var givesReward: Bool { actions.contains("GRANT_REWARD") }
 }
 
@@ -37,7 +38,9 @@ public struct PlayableSpec: Equatable {
     public let maxDurationMs: Int64
     public let clickUrl: String
     public let clickDomains: Set<String>
-    public let reward: PlayableReward
+    /// nil in an ordinary full-screen ad: the game is only played, and the ad can be closed after `closeAfterMs`.
+    public let reward: PlayableReward?
+    public internal(set) var closeAfterMs: Int64
     public let texts: [String: String]
     public let maxSignals: Int
     public let signalsPerSecond: Int
@@ -47,8 +50,8 @@ public struct PlayableSpec: Equatable {
 public enum PlayableSpecVerifier {
     static let domain = Data("sdkads-playable-v1\n".utf8)
     private static let maxBytes = 65_536
-    /// 2: several conditions of a reward and events of the game's own.
-    private static let versions: ClosedRange<Int64> = 1...2
+    /// 2: several conditions of the goal and events of the game's own. 3: a game without a reward.
+    private static let versions: ClosedRange<Int64> = 1...3
     private static let actions: Set<String> = ["LOG_EVENT", "MARK_COMPLETE", "GRANT_REWARD", "CLOSE_AD", "OPEN_URL"]
     private static let goals: Set<String> = [PlayableEngine.levelComplete, "game_complete", PlayableEngine.interaction, PlayableEngine.visibleTime]
     private static let goal = "goal"
@@ -74,16 +77,26 @@ public enum PlayableSpecVerifier {
               let rules = (p["rules"] as? [[String: Any]]).flatMap(rules),
               let maxDuration = PlayableNumber.integer(p["max_duration_ms"]), (1_000...600_000).contains(maxDuration),
               let clickUrl = p["click_url"] as? String, let clickDomains = p["click_domains"] as? [String],
-              let reward = p["reward"] as? [String: Any], let policyId = reward["policy_id"] as? String,
-              let type = reward["type"] as? String, let amount = PlayableNumber.integer(reward["amount"]),
               let texts = p["texts"] as? [String: String], let limits = p["limits"] as? [String: Any],
               let maxSignals = PlayableNumber.integer(limits["signals"]), let perSecond = PlayableNumber.integer(limits["per_second"]),
               let gap = PlayableNumber.integer(limits["interaction_gap_ms"]) else { return nil }
-        // A reward for nothing in particular, or no way to end the ad: not something to show.
-        guard rules.filter(\.givesReward).count == 1, rules.first(where: \.givesReward)?.conditions.isEmpty == false, rules.contains(where: { $0.on == PlayableEngine.timeout }) else { return nil }
+        var reward: PlayableReward?
+        var closeAfter: Int64 = 0
+        if let promised = p["reward"] {
+            guard let promised = promised as? [String: Any], let policyId = promised["policy_id"] as? String,
+                  let type = promised["type"] as? String, let amount = PlayableNumber.integer(promised["amount"]) else { return nil }
+            reward = PlayableReward(policyId: policyId, type: type, amount: Int(amount))
+        } else {
+            guard let wait = PlayableNumber.integer(p["close_after_ms"]), (0...60_000).contains(wait) else { return nil }
+            closeAfter = wait
+        }
+        // No goal, a reward that is not promised or not given, or no way to end the ad: not something to show.
+        let goals = rules.filter(\.isGoal)
+        guard goals.count == 1, !goals[0].conditions.isEmpty, rules.filter(\.givesReward) == (reward == nil ? [] : goals),
+              rules.contains(where: { $0.on == PlayableEngine.timeout }) else { return nil }
         return PlayableSpec(
             deliveryId: deliveryId, revisionId: revisionId, gameUrl: gameUrl, events: Set(events), rules: rules, maxDurationMs: maxDuration,
-            clickUrl: clickUrl, clickDomains: Set(clickDomains), reward: PlayableReward(policyId: policyId, type: type, amount: Int(amount)),
+            clickUrl: clickUrl, clickDomains: Set(clickDomains), reward: reward, closeAfterMs: closeAfter,
             texts: texts, maxSignals: Int(maxSignals), signalsPerSecond: Int(perSecond), interactionGapMs: gap
         )
     }
@@ -187,14 +200,14 @@ public final class PlayableEngine {
     private let goal: PlayableRule?
     private var timeCame = false
 
-    /// The condition of the reward has been met.
+    /// The condition of the goal has been met.
     public private(set) var goalReached = false
     /// The ad is over: nothing the game says counts any more.
     public private(set) var ended = false
 
     public init(spec: PlayableSpec, log: @escaping (PlayableSignal) -> Void = { _ in }) {
         self.spec = spec
-        goal = spec.rules.first(where: \.givesReward)
+        goal = spec.rules.first(where: \.isGoal)
         self.log = log
     }
 
@@ -204,7 +217,16 @@ public final class PlayableEngine {
     }
 
     public func secondsLeft(_ now: Int64) -> Int {
-        Int((max(spec.maxDurationMs - visibleMs(now), 0) + 999) / 1_000)
+        seconds(to: spec.maxDurationMs, now)
+    }
+
+    /// How long the player still has to wait before the ad can be closed; 0, not at all.
+    public func secondsToClose(_ now: Int64) -> Int {
+        seconds(to: spec.closeAfterMs, now)
+    }
+
+    private func seconds(to ms: Int64, _ now: Int64) -> Int {
+        Int((max(ms - visibleMs(now), 0) + 999) / 1_000)
     }
 
     public func show(_ now: Int64) {
@@ -280,9 +302,9 @@ public final class PlayableEngine {
         own("error", now, ["code": code])
     }
 
-    /// What the campaign answers to the event besides the reward.
+    /// What the campaign answers to the event besides the goal.
     private func rule(_ event: String) -> PlayableRule? {
-        spec.rules.first { $0.on == event && !$0.givesReward }
+        spec.rules.first { $0.on == event && !$0.isGoal }
     }
 
     private func condition(_ event: String) -> PlayableCondition? {

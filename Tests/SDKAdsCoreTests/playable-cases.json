@@ -5,7 +5,14 @@
   "sig": "8CcYnlOnVz-vGK6gLJ9wBDGo3DsYbqgZ6AW5OcimHGQxMVGtTRyb2Ook19EfDJgirERA5CeHQPEFNA9raawuDg",
   "alg": "Ed25519"
  },
+ "signed_without_reward": {
+  "key": "Ytkt6FIBk_wVkllQIJ_1vqg1ohUXFzJRD40F86cARnM",
+  "cfg": "eyJicmlkZ2UiOjEsImNsaWNrX2RvbWFpbnMiOlsic2hvcC5leGFtcGxlLmNvbSJdLCJjbGlja191cmwiOiJodHRwczovL2Fkcy5leGFtcGxlLmNvbS9hcGkvdjEvY2xpY2s_dG9rZW49dCIsImNsb3NlX2FmdGVyX21zIjo1MDAwLCJkZWxpdmVyeV9pZCI6ImRsdl90ZXN0IiwiZXZlbnRzIjpbImdhbWVfc3RhcnQiLCJpbnRlcmFjdGlvbiIsInByb2dyZXNzIiwibGV2ZWxfY29tcGxldGUiLCJnYW1lX2NvbXBsZXRlIiwiZ2FtZV9vdmVyIiwiY3RhX2NsaWNrIiwiY2xvc2VfcmVxdWVzdCJdLCJnYW1lX3VybCI6Imh0dHBzOi8vZ2FtZXMuZXhhbXBsZS5jb20vY29mZmVlLyIsImxpbWl0cyI6eyJpbnRlcmFjdGlvbl9nYXBfbXMiOjEwMCwicGVyX3NlY29uZCI6MjAsInNpZ25hbHMiOjQwMH0sIm1heF9kdXJhdGlvbl9tcyI6NjAwMDAsInJlbmRlcl90eXBlIjoiaG9zdGVkX3VybCIsInJldmlzaW9uIjozLCJyZXZpc2lvbl9pZCI6InBscl90ZXN0IiwicnVsZXMiOlt7ImFjdGlvbnMiOlsiTUFSS19DT01QTEVURSJdLCJvbiI6ImxldmVsX2NvbXBsZXRlIiwicHJpb3JpdHkiOjEwMCwid2hlcmUiOnsibGV2ZWxfZ3RlIjoxfX0seyJhY3Rpb25zIjpbIk9QRU5fVVJMIl0sIm9uIjoiY3RhX2NsaWNrIiwicHJpb3JpdHkiOjUwLCJ3aGVyZSI6e319LHsiYWN0aW9ucyI6WyJDTE9TRV9BRCJdLCJvbiI6ImNsb3NlX3JlcXVlc3QiLCJwcmlvcml0eSI6MjAsIndoZXJlIjp7fX0seyJhY3Rpb25zIjpbIkNMT1NFX0FEIl0sIm9uIjoidGltZW91dCIsInByaW9yaXR5IjoxMCwid2hlcmUiOnt9fV0sInRleHRzIjp7ImNsb3NlIjoiQ2xvc2UgYWQiLCJsYWJlbCI6IkFkIn0sInYiOjN9",
+  "sig": "5AUbHn2MoiBZNeZBZ2U9S3Mk4e4SWUiXk2AroqG1fB6VICBLbvL0FH-hIJ-x2aWiFF7k8-K7Zls22a2ZeJLFCA",
+  "alg": "Ed25519"
+ },
  "max_duration_ms": 60000,
+ "close_after_ms": 5000,
  "click_domains": [
   "shop.example.com"
  ],
@@ -273,6 +280,70 @@
      "OPEN_URL"
     ],
     "priority": 50
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "level_without_reward": [
+   {
+    "on": "level_complete",
+    "where": {
+     "level_gte": 1
+    },
+    "actions": [
+     "MARK_COMPLETE"
+    ],
+    "priority": 100
+   },
+   {
+    "on": "cta_click",
+    "where": {},
+    "actions": [
+     "OPEN_URL"
+    ],
+    "priority": 50
+   },
+   {
+    "on": "close_request",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 20
+   },
+   {
+    "on": "timeout",
+    "where": {},
+    "actions": [
+     "CLOSE_AD"
+    ],
+    "priority": 10
+   }
+  ],
+  "chests_close_without_reward": [
+   {
+    "on": "goal",
+    "where": {},
+    "match": "all",
+    "conditions": [
+     {
+      "on": "custom:chest",
+      "where": {
+       "count_gte": 2
+      }
+     }
+    ],
+    "actions": [
+     "MARK_COMPLETE",
+     "CLOSE_AD"
+    ],
+    "priority": 100
    },
    {
     "on": "timeout",
@@ -1821,6 +1892,179 @@
       "actions": [],
       "reason": "unknown_event"
      }
+    }
+   ]
+  },
+  {
+   "name": "without a reward the goal is only noted and the player goes on",
+   "rules": "level_without_reward",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 500,
+     "do": "touch"
+    },
+    {
+     "at": 1000,
+     "do": "signal",
+     "id": "a",
+     "event": "level_complete",
+     "payload": {
+      "level": 1
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 1500,
+     "do": "signal",
+     "id": "b",
+     "event": "level_complete",
+     "payload": {
+      "level": 2
+     },
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": null
+     }
+    },
+    {
+     "at": 1800,
+     "do": "touch"
+    },
+    {
+     "at": 2000,
+     "do": "signal",
+     "id": "c",
+     "event": "cta_click",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "OPEN_URL"
+      ],
+      "reason": null
+     }
+    },
+    {
+     "at": 60000,
+     "do": "tick",
+     "expect": [
+      {
+       "event": "timeout",
+       "actions": [
+        "CLOSE_AD"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the goal without a reward may close the ad",
+   "rules": "chests_close_without_reward",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 500,
+     "do": "touch"
+    },
+    {
+     "at": 1000,
+     "do": "signal",
+     "id": "a",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [],
+      "reason": "rule_not_met"
+     }
+    },
+    {
+     "at": 2000,
+     "do": "signal",
+     "id": "b",
+     "event": "custom:chest",
+     "payload": {},
+     "expect": {
+      "accepted": true,
+      "actions": [
+       "MARK_COMPLETE",
+       "CLOSE_AD"
+      ],
+      "reason": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "without a reward the ad can be closed after its seconds on screen",
+   "rules": "level_without_reward",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 0,
+     "do": "wait",
+     "expect": 5
+    },
+    {
+     "at": 1200,
+     "do": "wait",
+     "expect": 4
+    },
+    {
+     "at": 2000,
+     "do": "background"
+    },
+    {
+     "at": 9000,
+     "do": "wait",
+     "expect": 3
+    },
+    {
+     "at": 9000,
+     "do": "foreground"
+    },
+    {
+     "at": 11999,
+     "do": "wait",
+     "expect": 1
+    },
+    {
+     "at": 12000,
+     "do": "wait",
+     "expect": 0
+    }
+   ]
+  },
+  {
+   "name": "with a reward the ad can be closed at any time",
+   "rules": "level",
+   "steps": [
+    {
+     "at": 0,
+     "do": "show"
+    },
+    {
+     "at": 0,
+     "do": "wait",
+     "expect": 0
     }
    ]
   }

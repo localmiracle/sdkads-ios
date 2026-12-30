@@ -2,6 +2,12 @@
 
 [Installation guide](https://sdkads.online/en/ios)
 
+## 0.11.1
+
+- Show playable ads without rewards through the existing interstitial API.
+- Display a countdown before the close button appears when the campaign sets a delay.
+- Start a preloaded game and its timer when the ad becomes visible.
+
 ## 0.10.1
 
 - Wait for a full-screen interactive ad to load before showing the creative.

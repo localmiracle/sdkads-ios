@@ -11,8 +11,8 @@ final class PlayableTests: XCTestCase {
         shared = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    private func spec(deliveryId: String = "dlv_test", change: (inout [String: String]) -> Void = { _ in }) throws -> PlayableSpec? {
-        var signed = try XCTUnwrap(shared["signed"] as? [String: String])
+    private func spec(_ example: String = "signed", deliveryId: String = "dlv_test", change: (inout [String: String]) -> Void = { _ in }) throws -> PlayableSpec? {
+        var signed = try XCTUnwrap(shared[example] as? [String: String])
         let key = try XCTUnwrap(signed.removeValue(forKey: "key"))
         change(&signed)
         return PlayableSpecVerifier.verify(envelope: try JSONSerialization.data(withJSONObject: signed), publicKey: key, deliveryId: deliveryId)
@@ -30,6 +30,13 @@ final class PlayableTests: XCTestCase {
         XCTAssertNotEqual(PlayableSpecVerifier.domain, AppConfigVerifier.domain)
     }
 
+    func testAGameWithoutAReward() throws {
+        let spec = try XCTUnwrap(spec("signed_without_reward"))
+        XCTAssertNil(spec.reward)
+        XCTAssertEqual(spec.closeAfterMs, 5_000)
+        XCTAssertEqual(spec.texts, ["label": "Ad", "close": "Close ad"])
+    }
+
     func testTheSharedCases() throws {
         let rules = try XCTUnwrap(shared["rules"] as? [String: [[String: Any]]])
         let cases = try XCTUnwrap(shared["cases"] as? [[String: Any]])
@@ -39,6 +46,7 @@ final class PlayableTests: XCTestCase {
             var spec = try XCTUnwrap(spec())
             spec.rules = try XCTUnwrap(PlayableSpecVerifier.rules(try XCTUnwrap(rules[try XCTUnwrap(item["rules"] as? String)])))
             spec.events.formUnion(try XCTUnwrap(shared["custom_events"] as? [String]))
+            if !spec.rules.contains(where: \.givesReward) { spec.closeAfterMs = try XCTUnwrap(PlayableNumber.integer(shared["close_after_ms"])) }
             var log: [PlayableSignal] = []
             let engine = PlayableEngine(spec: spec) { log.append($0) }
             for step in try XCTUnwrap(item["steps"] as? [[String: Any]]) {
@@ -49,6 +57,7 @@ final class PlayableTests: XCTestCase {
                 case "touch": engine.touch(at)
                 case "background": engine.background(at)
                 case "foreground": engine.foreground(at)
+                case "wait": XCTAssertEqual(engine.secondsToClose(at), step["expect"] as? Int, message)
                 case "tick":
                     let wanted = try XCTUnwrap(step["expect"] as? [[String: Any]])
                     let got = engine.tick(at)

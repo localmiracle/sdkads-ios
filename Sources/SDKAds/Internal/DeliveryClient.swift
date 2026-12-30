@@ -81,7 +81,7 @@ enum DeliveryClient {
     ) async throws -> DeliveryResult {
         let call = try await get(
             runtime: runtime, path: "/api/v1/ad", placement: placement, geo: geo, userId: userId,
-            pilotGroup: pilotGroup, extra: offer.queryParameters().map { ($0.name, $0.value) } + extraQuery + (runsChain ? [("chain", "1")] : []) + [("playable", "2")]
+            pilotGroup: pilotGroup, extra: offer.queryParameters().map { ($0.name, $0.value) } + extraQuery + (runsChain ? [("chain", "1")] : []) + [("playable", "3")]
         )
         let response = call.response
         let serverFormat = TriggerSlot.adFormat(response.header(TriggerSlot.adFormatHeader))
